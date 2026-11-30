@@ -22,3 +22,5 @@ seed/
 .idea/
 .DS_Store
 .mb_state.json
+.mb_users.json
+.mb*
