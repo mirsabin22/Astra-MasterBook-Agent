@@ -42,13 +42,14 @@ ORDERS = {"due": "(f.next_followup IS NULL), f.next_followup, o.name",
 @router.get("/outlets/query")
 def query(status: List[str] = Query(default=[]), province: List[str] = Query(default=[]),
           city: List[str] = Query(default=[]), q: Optional[str] = Query(None, max_length=60),
+          sales: List[str] = Query(default=[]),
           contact: Optional[str] = Query(None, pattern="^(wa|telp|any|none)$"),
           window: Optional[str] = None, due_from: Optional[str] = None, due_to: Optional[str] = None,
           sort: str = Query("due", pattern="^(due|name|updated)$"),
           page: int = Query(1, ge=1), page_size: int = Query(6, ge=1, le=20),
           user: User = Depends(current_user), c=Depends(get_conn)):
     sc, p = scope_sql(user)
-    w, fp = build_where(status, province, city, q, contact, window, due_from, due_to)
+    w, fp = build_where(status, province, city, q, contact, window, due_from, due_to, sales)
     cond = " AND ".join([sc] + w)
     params = {**p, **fp}
     total = c.execute(f"SELECT COUNT(*) {FROM} WHERE {cond}", params).fetchone()[0]
@@ -94,10 +95,11 @@ def due(page: int = Query(1, ge=1), page_size: int = Query(6, ge=1, le=20),
 
 @router.get("/progress")
 def progress(province: List[str] = Query(default=[]), city: List[str] = Query(default=[]),
-             group_by: Optional[str] = Query(None, pattern="^(province|city)$"),
+             sales: List[str] = Query(default=[]),
+             group_by: Optional[str] = Query(None, pattern="^(province|city|sales)$"),
              user: User = Depends(current_user), c=Depends(get_conn)):
     sc, p = scope_sql(user)
-    w, fp = build_where(province=province, city=city)
+    w, fp = build_where(province=province, city=city, sales=sales)
     cond = " AND ".join([sc] + w)
     params = {**p, **fp}
     counts = dict(c.execute(
@@ -107,16 +109,22 @@ def progress(province: List[str] = Query(default=[]), city: List[str] = Query(de
     out = {"date": params["today"], "total": total, "done": total - counts.get("BELUM_FU", 0),
            "due": due_n, "by_status": {s: counts.get(s, 0) for s in STATUSES}}
     if group_by:
-        col = "o.province" if group_by == "province" else "o.city"
-        rows = c.execute(f"SELECT {col} AS g, {EFF} AS st, COUNT(*) AS n {FROM} "
-                         f"WHERE {cond} GROUP BY g, st", params).fetchall()
+        col = {"province": "o.province", "city": "o.city", "sales": "s.sales_owner"}[group_by]
+        rows = c.execute(
+            f"SELECT {col} AS g, {EFF} AS st, COUNT(*) AS n, "
+            f"SUM(CASE WHEN {DUE} THEN 1 ELSE 0 END) AS d, MAX(f.updated_at) AS lu "
+            f"{FROM} WHERE {cond} GROUP BY g, st", params).fetchall()
         groups = {}
-        for g, st, n in rows:
-            d = groups.setdefault(g or "(kosong)", {"total": 0, "done": 0, "by_status": {}})
-            d["total"] += n
-            d["by_status"][st] = n
+        for g, st, n, d, lu in rows:
+            e = groups.setdefault(g or "(kosong)", {"total": 0, "done": 0, "due": 0,
+                                                    "last_update": None, "by_status": {}})
+            e["total"] += n
+            e["due"] += d or 0
+            e["by_status"][st] = n
             if st != "BELUM_FU":
-                d["done"] += n
+                e["done"] += n
+            if lu and (not e["last_update"] or lu > e["last_update"]):
+                e["last_update"] = lu
         out["by_group"] = dict(sorted(groups.items(), key=lambda kv: -kv[1]["total"])[:30])
     return out
 

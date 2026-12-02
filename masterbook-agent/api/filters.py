@@ -39,7 +39,7 @@ def _range(window, today):
 
 
 def build_where(status=None, province=None, city=None, q=None, contact=None,
-                window=None, due_from=None, due_to=None):
+                window=None, due_from=None, due_to=None, sales=None):
     where, p = [], {"today": today_wita()}
     if status:
         bad = [s for s in status if s not in config.STATUSES]
@@ -78,4 +78,6 @@ def build_where(status=None, province=None, city=None, q=None, contact=None,
                 raise _bad("bad_date", "Format tanggal harus YYYY-MM-DD")
             where.append(f"f.next_followup {op} :{key}")
             p[key] = v
+    if sales:
+        where.append(_in("LOWER(s.sales_owner)", [x.strip().lower() for x in sales], "so", p))
     return where, p
