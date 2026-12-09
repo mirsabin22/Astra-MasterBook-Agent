@@ -25,16 +25,18 @@ metadata:
 Permintaan soal data bisnis Messaging: refresh data, revenue, invoice, OS invoice, jumlah akun, actual vs target, target sales, atau laporan.
 
 ## Quick Reference
-PY = D:\MagangHub\Agent\dashboard-agent\.venv\Scripts\python.exe
-S  = ${HERMES_SKILL_DIR}\scripts
+Jalankan perintah di bawah apa adanya. Jangan memakai python bawaan sistem.
 
-1. Refresh semua: PY S\sync.py
-2. Refresh satu: PY S\sync.py revenue_invoice
-3. KPI JSON: PY S\metrics.py --month 2026-12 [--sales Lenny]
-4. Lihat target: PY S\target.py list --month 2026-12
-5. Ubah target: PY S\target.py set --month 2026-12 --sales Lenny --target 150000000 --by <nama>
-
-Selalu pakai PY di atas, bukan python bawaan sistem.
+1. Refresh semua dataset:
+   D:/MagangHub/Agent/dashboard-agent/.venv/Scripts/python.exe ${HERMES_SKILL_DIR}/scripts/sync.py
+2. Refresh satu dataset (revenue_invoice, os_invoice, atau client_account):
+   D:/MagangHub/Agent/dashboard-agent/.venv/Scripts/python.exe ${HERMES_SKILL_DIR}/scripts/sync.py revenue_invoice
+3. KPI dalam JSON (bulan format YYYY-MM, sales opsional):
+   D:/MagangHub/Agent/dashboard-agent/.venv/Scripts/python.exe ${HERMES_SKILL_DIR}/scripts/metrics.py --month 2026-12
+4. Lihat target:
+   D:/MagangHub/Agent/dashboard-agent/.venv/Scripts/python.exe ${HERMES_SKILL_DIR}/scripts/target.py list --month 2026-12
+5. Ubah target (hanya setelah user membalas ya):
+   D:/MagangHub/Agent/dashboard-agent/.venv/Scripts/python.exe ${HERMES_SKILL_DIR}/scripts/target.py set --month 2026-12 --sales Lenny --target 150000000 --by <nama pengirim>
 
 ## Procedure
 Laporan atau pertanyaan angka:

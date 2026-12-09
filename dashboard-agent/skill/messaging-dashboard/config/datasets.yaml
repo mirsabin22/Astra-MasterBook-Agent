@@ -59,7 +59,5 @@ datasets:
       Account Brand: account_brand
       Revenue: revenue
     date_cols: [month]
-    month_end_cols: [month]
-    sum_cols: [revenue]
     required: [month]
     num_cols: [revenue]

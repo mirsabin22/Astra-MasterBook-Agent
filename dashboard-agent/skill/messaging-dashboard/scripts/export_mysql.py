@@ -1,4 +1,5 @@
 # pip install sqlalchemy pymysql pandas
+import _env 
 import os, sys
 from pathlib import Path
 import pandas as pd

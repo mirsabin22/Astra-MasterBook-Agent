@@ -1,3 +1,4 @@
+import _env 
 import json, os, sys, time, shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -62,10 +63,12 @@ def to_frame(rows, c):
             df[s] = pd.to_numeric(df[s], errors="coerce").fillna(0)
         group_cols = [x for x in df.columns if x not in sums]
         df = df.groupby(group_cols, dropna=False, as_index=False)[sums].sum()
-    if c.get("auto_key"):  # khusus revenue_invoice
+    if c.get("auto_key"):
         k = df["invoice_number"].isna() | (df["invoice_number"].astype(str).str.strip() == "")
-        df.loc[k, "invoice_number"] = [
-            f"AUTO-{r.invoice_date}-{r.brand}-{r.dpp}-{i}" for i, r in df[k].iterrows()]
+        base = (df.loc[k, "invoice_date"].astype(str) + "-" + df.loc[k, "brand"].astype(str)
+                + "-" + df.loc[k, "dpp"].astype(str))
+        seq = base.groupby(base).cumcount()
+        df.loc[k, "invoice_number"] = "AUTO-" + base + "-" + seq.astype(str)
     return df.where(df.notna(), "").astype(str)
 
 def read_csv(path):
@@ -109,9 +112,14 @@ def acquire(ds):
     last.write_text(str(time.time()))
     return lock
 
+LOG_COLS = ["dataset", "started_at", "finished_at", "status",
+            "inserted", "updated", "deleted", "rows", "error"]
+
 def log(entry):
-    p = DATA / "logs/sync_log.csv"; p.parent.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame([entry]).to_csv(p, mode="a", header=not p.exists(), index=False, encoding="utf-8-sig")
+    p = DATA / "logs/sync_log.csv"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame([entry]).reindex(columns=LOG_COLS).to_csv(
+        p, mode="a", header=not p.exists(), index=False, encoding="utf-8-sig")
 
 def main(datasets, quiet):
     base = os.environ.get("SUPERSET_URL") or "https://superset-big-data.aptana.co.id"
