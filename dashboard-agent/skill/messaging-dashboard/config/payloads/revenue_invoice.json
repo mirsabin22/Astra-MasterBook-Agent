@@ -1,0 +1,109 @@
+{
+    "datasource": {
+        "id": 1,
+        "type": "table"
+    },
+    "force": true,
+    "queries": [
+        {
+            "time_range": "Current month",
+            "granularity": null,
+            "filters": [
+                {
+                    "col": "business",
+                    "op": "IN",
+                    "val": [
+                        "Messaging"
+                    ]
+                }
+            ],
+            "extras": {
+                "having": "",
+                "where": ""
+            },
+            "applied_time_extras": {},
+            "columns": [
+                {
+                    "expressionType": "SQL",
+                    "label": "Invoice Number",
+                    "sqlExpression": "xeroNumber"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "Invoice Date",
+                    "sqlExpression": "invoiceDate"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "Brand",
+                    "sqlExpression": "accountBrand"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "Invoice Title",
+                    "sqlExpression": "invoiceTitle"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "DPP",
+                    "sqlExpression": "dpp"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "PPN",
+                    "sqlExpression": "ppn"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "Total Amount",
+                    "sqlExpression": "total"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "Due Date",
+                    "sqlExpression": "dueDate"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "Tax Type",
+                    "sqlExpression": "taxType"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "Status",
+                    "sqlExpression": "status"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "Sales Name",
+                    "sqlExpression": "sales_name"
+                }
+            ],
+            "metrics": [],
+            "orderby": [],
+            "annotation_layers": [],
+            "row_limit": 10000,
+            "series_limit": 0,
+            "order_desc": false,
+            "url_params": {},
+            "custom_params": {},
+            "custom_form_data": {},
+            "post_processing": [],
+            "time_offsets": []
+        }
+    ],
+    "form_data": {
+        "datasource": "1__table",
+        "viz_type": "table",
+        "slice_id": 62,
+        "url_params": {},
+        "query_mode": "aggregate",
+        "groupby": [],
+        "metrics": [],
+        "row_limit": 10000,
+        "result_format": "json",
+        "result_type": "full"
+    },
+    "result_format": "json",
+    "result_type": "full"
+}

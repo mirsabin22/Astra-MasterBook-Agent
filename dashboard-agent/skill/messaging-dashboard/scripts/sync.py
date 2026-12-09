@@ -54,6 +54,14 @@ def to_frame(rows, c):
         bad = pd.to_numeric(df[col], errors="coerce").isna() & df[col].notna()
         if bad.any():
             raise SyncError(f"Kolom {col} berisi nilai non angka")
+    for col in c.get("month_end_cols", []):
+        df[col] = (pd.to_datetime(df[col]) + pd.offsets.MonthEnd(0)).dt.strftime("%Y-%m-%d")
+    if c.get("sum_cols"):
+        sums = c["sum_cols"]
+        for s in sums:
+            df[s] = pd.to_numeric(df[s], errors="coerce").fillna(0)
+        group_cols = [x for x in df.columns if x not in sums]
+        df = df.groupby(group_cols, dropna=False, as_index=False)[sums].sum()
     if c.get("auto_key"):  # khusus revenue_invoice
         k = df["invoice_number"].isna() | (df["invoice_number"].astype(str).str.strip() == "")
         df.loc[k, "invoice_number"] = [

@@ -50,14 +50,16 @@ datasets:
     dashboard_id: 17
     file: client_account.csv
     key: [month, account_number]
-    mode: upsert        
+    mode: upsert          # jangan pernah diubah ke full_sync
     columns:
       Month: month
-      Sales: sales
+      Sales: sales_name
       Account Number: account_number
       Account Name: account_name
       Account Brand: account_brand
       Revenue: revenue
     date_cols: [month]
+    month_end_cols: [month]
+    sum_cols: [revenue]
     required: [month]
     num_cols: [revenue]

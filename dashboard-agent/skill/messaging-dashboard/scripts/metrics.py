@@ -18,8 +18,10 @@ SALES_MAP = {  # salin isi SALES_NAME_MAP dari utils.py agar identik
 
 def canon_sales(name):
     n = (name or "").strip()
-    low = n.lower()
-    return SALES_MAP.get(low) or SALES_MAP.get(low.split(" ")[0] if low else "") or n
+    for tok in re.findall(r"\w+", n.lower()):
+        if tok in SALES_MAP:
+            return SALES_MAP[tok]
+    return n
 
 def read(fname):
     p = CUR / fname
@@ -80,7 +82,7 @@ def load_targets():
         return pd.DataFrame(columns=["month", "sales", "target"])
     t["month"] = t["month"].str[:7]
     t["sales"] = t["sales_name"].map(canon_sales)
-    t["target"] = num(t["target"])
+    t["target"] = num(t["target_amount"])
     return t
 
 def target_for(t, sales, month):
@@ -127,7 +129,7 @@ def accounts(month):
     if df is None or df.empty:
         return None
     df["m"] = df["month"].str[:7]
-    df["sales_c"] = df["sales"].map(canon_sales)
+    df["sales_c"] = df["sales_name"].map(canon_sales)
     now, before = df[df["m"] == month], df[df["m"] == prev_month(month)]
     a_now, a_before = set(now["account_number"]), set(before["account_number"])
     return {

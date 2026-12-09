@@ -2,7 +2,7 @@
 name: messaging-dashboard
 description: Tarik data Superset bisnis Messaging ke CSV, hitung KPI, kelola target sales, dan tulis insight. Pakai untuk refresh data, laporan revenue, OS invoice, number of account, actual vs target.
 version: 0.1.0
-author: Aisyah
+author: wade
 license: proprietary
 platforms: [windows]
 required_environment_variables:

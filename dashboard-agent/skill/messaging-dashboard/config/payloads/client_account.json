@@ -1,0 +1,81 @@
+{
+    "datasource": {
+        "id": 1,
+        "type": "table"
+    },
+    "force": true,
+    "queries": [
+        {
+            "time_range": "No filter",
+            "filters": [
+                {
+                    "col": "business",
+                    "op": "IN",
+                    "val": [
+                        "Messaging"
+                    ]
+                },
+                {
+                    "col": "status",
+                    "op": "IN",
+                    "val": [
+                        "Approved"
+                    ]
+                }
+            ],
+            "extras": {
+                "having": "",
+                "where": ""
+            },
+            "columns": [
+                {
+                    "expressionType": "SQL",
+                    "label": "Month",
+                    "sqlExpression": "invoiceDate"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "Sales",
+                    "sqlExpression": "sales_name"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "Account Number",
+                    "sqlExpression": "accountNumber"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "Account Name",
+                    "sqlExpression": "accountName"
+                },
+                {
+                    "expressionType": "SQL",
+                    "label": "Account Brand",
+                    "sqlExpression": "accountBrand"
+                }
+            ],
+            "metrics": [
+                {
+                    "expressionType": "SQL",
+                    "label": "Revenue",
+                    "sqlExpression": "sum(dpp)"
+                }
+            ],
+            "orderby": [
+                [
+                    {
+                        "expressionType": "SQL",
+                        "label": "Revenue",
+                        "sqlExpression": "sum(dpp)"
+                    },
+                    false
+                ]
+            ],
+            "row_limit": 10000,
+            "series_limit": 0,
+            "order_desc": true
+        }
+    ],
+    "result_format": "json",
+    "result_type": "full"
+}
