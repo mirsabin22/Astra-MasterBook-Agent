@@ -23,6 +23,8 @@ def main(data_path, current_csv, history_csv, sample_scope_csv=None):
 
     conn = connect()
     cur = conn.cursor()
+    cur.execute("DROP TRIGGER IF EXISTS trg_fc_ai")
+    cur.execute("DROP TRIGGER IF EXISTS trg_fc_au")
     for t in ("followup_history", "followup_current", "outlet_scope", "outlets", "main_dealers"):
         cur.execute(f"DELETE FROM {t}")
 
@@ -54,6 +56,8 @@ def main(data_path, current_csv, history_csv, sample_scope_csv=None):
         [(r["id"], r["current_id"], r["outlet_id"], r["sales_owner"], r["status"], r["note"],
           nul(r["next_followup"]), r["version"], r["changed_at"])
          for r in read(history_csv)])
+    for t in ("followup_current", "followup_history"):
+        cur.execute(f"UPDATE {t} SET actor='legacy', source='web' WHERE actor IS NULL")
     conn.commit()
 
     for t in ("outlets", "main_dealers", "outlet_scope", "followup_current", "followup_history"):

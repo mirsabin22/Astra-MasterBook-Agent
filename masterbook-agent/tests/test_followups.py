@@ -112,3 +112,11 @@ def test_contact_filter_and_endpoint(client):
     assert client.get("/api/outlets/query?contact=none", headers=hdr()).json()["total"] == 0
     assert client.get("/api/outlets/O1/contact", headers=hdr()).json()["whatsapp"] == "081234567890"
     assert client.get("/api/outlets/O2/contact", headers=hdr()).status_code == 404
+
+def test_management_progress_by_sales(client):
+    client.post("/api/followups", json=draft(expected_version=0), headers=hdr())
+    h = hdr(actor="boss", sales=None, role="management")
+    g = client.get("/api/progress?group_by=sales", headers=h).json()["by_group"]
+    assert g["Lenny"]["done"] == 1 and g["Kus"]["total"] == 1
+    own = client.get("/api/progress?group_by=sales", headers=hdr()).json()["by_group"]
+    assert list(own) == ["Lenny"]
