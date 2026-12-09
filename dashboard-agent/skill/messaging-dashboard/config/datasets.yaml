@@ -1,0 +1,63 @@
+superset:
+  timeout: 60
+  row_limit: 10000   # jangan melebihi ROW_LIMIT server Superset, lihat catatan di bawah
+
+datasets:
+  revenue_invoice:
+    slice_id: 62
+    dashboard_id: 3
+    file: revenue_invoice.csv
+    key: [invoice_number]
+    mode: upsert
+    auto_key: true
+    columns:          
+      Invoice Number: invoice_number
+      Invoice Date: invoice_date
+      Brand: brand
+      Invoice Title: invoice_title
+      DPP: dpp
+      PPN: ppn
+      Total Amount: total_amount
+      Due Date: due_date
+      Tax Type: tax_type
+      Status: status
+      Sales Name: sales_name
+    date_cols: [invoice_date, due_date]
+    required: [invoice_date]
+    num_cols: [dpp, ppn, total_amount]
+
+  os_invoice:
+    slice_id: 127
+    dashboard_id: 3
+    file: os_invoice.csv
+    key: [invoice_number]
+    mode: full_sync
+    columns:
+      Due Date: due_date
+      Invoice Date: invoice_date
+      Invoice Number: invoice_number
+      Invoice Title: invoice_title
+      Business: business
+      Sales Name: sales_name
+      Amount: amount
+      Brand: brand
+    date_cols: [due_date, invoice_date]
+    required: [due_date]
+    num_cols: [amount]
+
+  client_account:
+    slice_id: 104
+    dashboard_id: 17
+    file: client_account.csv
+    key: [month, account_number]
+    mode: upsert        
+    columns:
+      Month: month
+      Sales: sales
+      Account Number: account_number
+      Account Name: account_name
+      Account Brand: account_brand
+      Revenue: revenue
+    date_cols: [month]
+    required: [month]
+    num_cols: [revenue]
